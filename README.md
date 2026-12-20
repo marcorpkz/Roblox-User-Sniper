@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/marcorpkz/Username-Sniper-454s/releases/latest"><b>⬇ Download for Windows</b></a>
+  <a href="https://github.com/marcorpkz/Roblox-User-Sniper/releases/latest"><b>⬇ Download for Windows</b></a>
   &nbsp;·&nbsp;
   <a href="TUTORIAL.md">📖 Tutorial (PT-BR)</a>
   &nbsp;·&nbsp;
@@ -28,6 +28,7 @@
 - **TXT Mode:** Check your own list (one name per line). Duplicates and names that break Roblox's rules are skipped automatically.
 - **Notifications:** Windows notification and sound when a name is found, plus optional **Discord webhook** messages.
 - **Live dashboard:** Live feed of every check (available, taken, censored, blocked with Roblox's reason, rate limits), stats and progress.
+- **Installer & auto-update:** optional installer with a Desktop + Start Menu shortcut and an uninstaller; the app updates itself in one click when a new version is released.
 - **Settings:** English or Portuguese, delay between checks, sound, notifications and update check — all saved in `config.json`.
 - **Results** are saved automatically to `validos.txt`.
 
@@ -35,8 +36,12 @@
 
 ## Download
 
-1. Go to [Releases](https://github.com/marcorpkz/Username-Sniper-454s/releases/latest) and download `Roblox Sniper 45s.exe`.
-2. Run it. No installation needed.
+Grab either file from the **[latest release](https://github.com/marcorpkz/Roblox-User-Sniper/releases/latest)**:
+
+- **`Roblox Sniper 45s Setup.exe`** (recommended) — installer that creates the program folder, a Desktop and Start Menu shortcut, and an uninstaller (it shows up in *Add/remove programs*). Installs per-user, no admin needed.
+- **`Roblox Sniper 45s.exe`** — portable version, runs directly without installing.
+
+Either way the app **updates itself**: when a new version is out, an **Update** button appears in the header and installs it in one click, then restarts.
 
 Step-by-step guide (in Portuguese): **[TUTORIAL.md](TUTORIAL.md)**.
 
@@ -45,8 +50,8 @@ Step-by-step guide (in Portuguese): **[TUTORIAL.md](TUTORIAL.md)**.
 ## Run from source
 
 ```bash
-git clone https://github.com/marcorpkz/Username-Sniper-454s.git
-cd Username-Sniper-454s
+git clone https://github.com/marcorpkz/Roblox-User-Sniper.git
+cd Roblox-User-Sniper
 pip install -r requirements.txt
 python sniper_dashboard.py
 ```
@@ -85,14 +90,19 @@ Python · [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) · Req
 - **Palavras:** palavras reais em inglês, português ou as duas, com tamanho mínimo e máximo e variações: só a palavra, palavra + números, `palavra_1` ou duas palavras juntas.
 - **Lista TXT:** checa a sua própria lista (um nome por linha). Duplicados e nomes fora das regras do Roblox são pulados.
 - **Avisos:** notificação do Windows e som quando acha um nome, e mensagem no **Discord** via webhook (opcional).
+- **Instalador e auto-update:** instalador opcional com atalho na área de trabalho e menu Iniciar, e desinstalador; o app se atualiza sozinho com um clique quando sai versão nova.
 - **Painel ao vivo:** feed de cada checagem, estatísticas e progresso.
 - **Configurações:** português ou inglês, intervalo entre checagens, som, notificações e aviso de nova versão — tudo salvo em `config.json`.
 - Os nomes disponíveis são salvos automaticamente em `validos.txt`.
 
 ### Como baixar
 
-1. Entre em [Releases](https://github.com/marcorpkz/Username-Sniper-454s/releases/latest) e baixe o `Roblox Sniper 45s.exe`.
-2. Abra o arquivo. Não precisa instalar nada.
+Baixe um dos dois na **[última release](https://github.com/marcorpkz/Roblox-User-Sniper/releases/latest)**:
+
+- **`Roblox Sniper 45s Setup.exe`** (recomendado) — instalador que cria a pasta do programa, atalho na área de trabalho e no menu Iniciar, e um desinstalador (aparece em *Adicionar/remover programas*). Instala só pra você, sem admin.
+- **`Roblox Sniper 45s.exe`** — versão portátil, abre direto sem instalar.
+
+Nos dois casos o app **se atualiza sozinho**: quando sai versão nova, aparece um botão **Atualizar** no topo que baixa e instala com um clique, e reinicia.
 
 📖 **Passo a passo completo de cada modo: [TUTORIAL.md](TUTORIAL.md)**
 
