@@ -20,8 +20,6 @@ import customtkinter as ctk
 import requests
 
 
-# ================= TEMA =================
-
 ctk.set_appearance_mode("dark")
 
 BG = "#09090B"
@@ -52,17 +50,12 @@ def font(size, weight="normal"):
     return (FONT, size, weight)
 
 
-# ================= APP =================
-
 APP_NAME = "Roblox Sniper 45s"
 APP_VERSION = "1.0.1"
 APP_ID = "45s.UsernameSniper"
 
-# Repositório usado para procurar novas versões (Releases do GitHub)
 GITHUB_REPO = "marcorpkz/Username-Sniper-454s"
 
-
-# ================= ARQUIVOS =================
 
 if getattr(sys, "frozen", False):
     BASE_DIR = os.path.dirname(sys.executable)
@@ -72,17 +65,12 @@ else:
 VALID_FILE = os.path.join(BASE_DIR, "validos.txt")
 CONFIG_FILE = os.path.join(BASE_DIR, "config.json")
 
-# Arquivos que vão junto com o app (no .exe ficam em sys._MEIPASS)
 RESOURCE_DIR = getattr(sys, "_MEIPASS", BASE_DIR)
 WORDS_DIR = os.path.join(RESOURCE_DIR, "words")
 ICON_ICO = os.path.join(RESOURCE_DIR, "assets", "icon.ico")
 ICON_PNG = os.path.join(RESOURCE_DIR, "assets", "icon.png")
 
 
-# ================= REGRAS E GERADORES =================
-
-# Tipos de caracteres do modo aleatório: (letras, números, "_")
-# O Roblox só aceita "_" como caractere especial (no máximo um, fora das pontas).
 CHARSET_MODES = {
     "letters": (True, False, False),
     "numbers": (False, True, False),
@@ -112,14 +100,11 @@ MAX_DELAY = 10.0
 
 FEED_LIMIT = 200
 
-# Tentativas para achar um nome ainda não testado antes de considerar
-# que todas as combinações das configurações já foram checadas
 MAX_UNIQUE_TRIES = 5000
 
 VOWELS = "aeiou"
 CONSONANTS = "bcdfghjklmnpqrstvwxyz"
 
-# Símbolos do modo padrão; qualquer outra letra/número/_ fica como está
 PATTERN_TOKENS = {
     "?": string.ascii_lowercase,
     "#": string.digits,
@@ -129,7 +114,6 @@ PATTERN_TOKENS = {
 }
 PATTERN_EXAMPLES = ("CVCV", "CVCVC", "CVCV##", "x?x?")
 
-# Modo palavras
 WORD_LANGS = ("en", "pt", "both")
 WORD_VARIATIONS = ("plain", "num1", "num2", "us_num", "combo", "combo_us")
 WORD_VARIATION_CHIPS = {
@@ -140,7 +124,6 @@ WORD_VARIATION_CHIPS = {
     "combo": "abcxyz",
     "combo_us": "abc_xyz",
 }
-# Quantos caracteres cada variação soma à palavra (sem contar combinações)
 WORD_SUFFIX_LENGTH = {"plain": 0, "num1": 1, "num2": 2, "us_num": 2}
 
 USERNAME_PATTERN = re.compile(r"[A-Za-z0-9_]{3,20}")
@@ -150,7 +133,6 @@ WEBHOOK_PATTERN = re.compile(
 
 
 def is_valid_username(name):
-    """Regras do Roblox: 3-20 caracteres, a-z/0-9/_ e no máximo um _ fora das pontas."""
     return (
         USERNAME_PATTERN.fullmatch(name) is not None
         and name.count("_") <= 1
@@ -160,10 +142,8 @@ def is_valid_username(name):
 
 
 def generate_username(length, mode=DEFAULT_CHARSET, pronounceable=False):
-
     use_letters, use_digits, use_underscore = CHARSET_MODES[mode]
 
-    # O Roblox não diferencia maiúsculas: "AbC" e "abc" são o mesmo nome
     pool = ""
     if use_letters:
         pool += string.ascii_lowercase
@@ -173,11 +153,9 @@ def generate_username(length, mode=DEFAULT_CHARSET, pronounceable=False):
     while True:
         chars = random.choices(pool, k=length)
 
-        # Roblox: no máximo um "_", e nunca no início ou no fim
         if use_underscore:
             chars[random.randint(1, length - 2)] = "_"
 
-        # Pronunciável: as letras alternam entre consoante e vogal
         if pronounceable and use_letters:
             vowel_next = random.random() < 0.5
             for i, char in enumerate(chars):
@@ -185,7 +163,6 @@ def generate_username(length, mode=DEFAULT_CHARSET, pronounceable=False):
                     chars[i] = random.choice(VOWELS if vowel_next else CONSONANTS)
                     vowel_next = not vowel_next
 
-        # Garante que cada tipo escolhido aparece pelo menos uma vez
         if use_letters and not any(c.isalpha() for c in chars):
             continue
         if use_digits and not any(c.isdigit() for c in chars):
@@ -195,8 +172,6 @@ def generate_username(length, mode=DEFAULT_CHARSET, pronounceable=False):
 
 
 def pattern_error(pattern):
-    """Retorna (chave_da_mensagem, argumentos) se o padrão for inválido, senão None."""
-
     if not pattern:
         return ("pat_empty", {})
     if not MIN_LENGTH <= len(pattern) <= MAX_LENGTH:
@@ -215,7 +190,6 @@ def pattern_error(pattern):
 
 
 def pattern_combinations(pattern):
-
     total_names = 1
     for char in pattern:
         total_names *= len(PATTERN_TOKENS.get(char, "x"))
@@ -233,8 +207,6 @@ _word_cache = {}
 
 
 def load_word_buckets(lang):
-    """Palavras agrupadas por tamanho: {tamanho: [palavras]} (carrega uma vez)."""
-
     if lang in _word_cache:
         return _word_cache[lang]
 
@@ -259,7 +231,6 @@ def load_word_buckets(lang):
 
 
 def _bucket_range(buckets, low, high):
-    """Listas de palavras com tamanho entre low e high (inclusive)."""
     return [
         buckets[length] for length in range(max(low, MIN_LENGTH), high + 1)
         if buckets.get(length)
@@ -267,14 +238,11 @@ def _bucket_range(buckets, low, high):
 
 
 def _pick(lists):
-    """Escolhe uma palavra aleatória, com chance igual para cada palavra."""
     chosen = random.choices(lists, weights=[len(words) for words in lists])[0]
     return random.choice(chosen)
 
 
 def make_word_generator(lang, low, high, variation):
-    """Retorna (gerador, quantidade de nomes possíveis) ou (None, 0) se nada servir."""
-
     buckets = load_word_buckets(lang)
 
     if variation in WORD_SUFFIX_LENGTH:
@@ -293,7 +261,6 @@ def make_word_generator(lang, low, high, variation):
             return (lambda: _pick(lists) + f"{random.randint(0, 99):02d}"), word_count * 100
         return (lambda: _pick(lists) + "_" + random.choice(string.digits)), word_count * 10
 
-    # Duas palavras juntas (com ou sem "_") cabendo no tamanho escolhido
     separator = "_" if variation == "combo_us" else ""
     sep_length = len(separator)
 
@@ -326,18 +293,11 @@ def make_word_generator(lang, low, high, variation):
     return combo, total_names
 
 
-# ================= NOTIFICAÇÃO DO WINDOWS =================
-
-# Mostra a notificação (toast) direto pela API do Windows (pacotes winrt).
-# Se o registro abaixo funcionar, a notificação aparece como "Roblox Sniper 45s";
-# senão, aparece como "Windows PowerShell" (só o nome; o PowerShell não é aberto).
 POWERSHELL_APP_ID = r"{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\WindowsPowerShell\v1.0\powershell.exe"
 toast_app_id = POWERSHELL_APP_ID
 
 
 def register_notification_app():
-    """Registra nome e ícone do app para as notificações (só no usuário atual)."""
-
     global toast_app_id
 
     if sys.platform != "win32":
@@ -348,7 +308,6 @@ def register_notification_app():
 
         icon_path = ""
         if os.path.exists(ICON_PNG):
-            # Copia o ícone para um lugar fixo (no .exe, ICON_PNG fica numa pasta temporária)
             local_dir = os.path.join(
                 os.environ.get("LOCALAPPDATA", BASE_DIR), "UsernameSniper"
             )
@@ -369,7 +328,6 @@ def register_notification_app():
 
 
 def show_windows_notification(title, message):
-
     if sys.platform != "win32":
         return
 
@@ -392,19 +350,14 @@ def show_windows_notification(title, message):
         notifier.show(ToastNotification(document))
 
     except Exception:
-        # Sem os pacotes winrt (ou Windows sem suporte): segue sem notificação
         pass
 
-
-# ================= ATUALIZAÇÕES =================
 
 def version_tuple(text):
     return tuple(int(part) for part in re.findall(r"\d+", text)[:3])
 
 
 def check_for_update():
-    """Roda numa thread: avisa pela fila de eventos se houver versão nova no GitHub."""
-
     try:
         response = requests.get(
             f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest",
@@ -431,8 +384,6 @@ def check_for_update():
     except (requests.RequestException, ValueError, AttributeError):
         pass
 
-
-# ================= TEXTOS (EN / PT) =================
 
 STRINGS = {
     "en": {
@@ -828,8 +779,6 @@ STRINGS = {
 LANGUAGE_NAMES = {"en": "English", "pt": "Português"}
 
 
-# ================= CONFIGURAÇÃO SALVA =================
-
 def system_language():
     try:
         name = (locale.getlocale()[0] or "").lower()
@@ -858,7 +807,6 @@ DEFAULT_CONFIG = {
 
 
 def load_config():
-
     loaded = dict(DEFAULT_CONFIG)
 
     try:
@@ -879,7 +827,6 @@ def load_config():
             elif isinstance(value, type(default)):
                 loaded[key] = value
 
-    # Corrige valores fora do esperado
     if loaded["language"] not in STRINGS:
         loaded["language"] = "en"
     if loaded["source"] not in SOURCES:
@@ -900,7 +847,6 @@ def load_config():
 
 
 def save_config():
-
     temp_file = CONFIG_FILE + ".tmp"
 
     try:
@@ -924,8 +870,6 @@ def fmt_int(number):
     text = f"{number:,}"
     return text.replace(",", ".") if LANG == "pt" else text
 
-
-# ================= ESTADO =================
 
 events = queue.Queue()
 stop_event = threading.Event()
@@ -952,7 +896,6 @@ run_txt_total = 0
 validos = []
 validos_set = set()
 
-# Usernames carregados de um arquivo TXT (testados em sequência no modo TXT)
 txt_usernames = []
 txt_file_name = None
 
@@ -965,10 +908,7 @@ if os.path.exists(VALID_FILE):
                 validos_set.add(name)
 
 
-# ================= BUSCA =================
-
 def next_unique_username(name_factory, seen):
-
     for _ in range(MAX_UNIQUE_TRIES):
         username = name_factory()
         if username not in seen:
@@ -987,25 +927,21 @@ def play_alert():
 
 
 def search_worker(name_factory=None, usernames_to_check=None, skip_names=()):
-
     session = requests.Session()
     txt_mode = usernames_to_check is not None
     username_iterator = iter(usernames_to_check) if txt_mode else None
     retry_username = None
 
-    # Nomes já testados nesta sessão (e os já salvos) não são sorteados de novo
     seen = set(skip_names)
 
     try:
         while not stop_event.is_set():
-
             pause_event.wait()
 
             if stop_event.is_set():
                 break
 
             if retry_username is not None:
-                # Depois de um rate limit, testa o mesmo nome de novo
                 username, retry_username = retry_username, None
             elif txt_mode:
                 username = next(username_iterator, None)
@@ -1033,7 +969,6 @@ def search_worker(name_factory=None, usernames_to_check=None, skip_names=()):
                     events.put(("rate_limit", username))
                     retry_username = username
 
-                    # Espera respeitando o limite e permitindo parar/pausar.
                     for _ in range(30):
                         if stop_event.is_set():
                             break
@@ -1055,8 +990,6 @@ def search_worker(name_factory=None, usernames_to_check=None, skip_names=()):
                 elif code == 2:
                     events.put(("result", "CENSORED", username))
                 elif isinstance(code, int):
-                    # Recusado por outra regra (ex.: informação pessoal);
-                    # a mensagem do Roblox explica o motivo
                     events.put((
                         "result", "BLOCKED", username,
                         data.get("message") or f"code {code}"
@@ -1067,7 +1000,6 @@ def search_worker(name_factory=None, usernames_to_check=None, skip_names=()):
             except (requests.RequestException, ValueError):
                 events.put(("error", username))
 
-            # Intervalo entre verificações (ajustável); STOP interrompe a espera.
             if stop_event.wait(config["delay"]):
                 break
 
@@ -1078,15 +1010,11 @@ def search_worker(name_factory=None, usernames_to_check=None, skip_names=()):
         events.put(("finished", stop_event.is_set()))
 
 
-# ================= DISCORD =================
-
 def is_webhook_url(url):
     return WEBHOOK_PATTERN.fullmatch(url) is not None
 
 
 def send_webhook(url, title, description, event_kind):
-    """Roda numa thread; o resultado volta pela fila de eventos."""
-
     payload = {
         "username": APP_NAME,
         "embeds": [{
@@ -1101,7 +1029,6 @@ def send_webhook(url, title, description, event_kind):
     try:
         response = requests.post(url, json=payload, timeout=10)
         if response.status_code >= 400:
-            # Não mostra a URL (ela contém o token do webhook)
             events.put((event_kind, False, f"HTTP {response.status_code}"))
         else:
             events.put((event_kind, True, None))
@@ -1110,7 +1037,6 @@ def send_webhook(url, title, description, event_kind):
 
 
 def notify_discord(username):
-
     url = config["webhook_url"]
 
     if not url:
@@ -1128,12 +1054,9 @@ def notify_discord(username):
     ).start()
 
 
-# ================= JANELA =================
-
 if sys.platform == "win32":
     try:
         import ctypes
-        # Agrupa a janela com o ícone próprio na barra de tarefas
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     except (AttributeError, OSError):
         pass
@@ -1192,7 +1115,6 @@ def chip_button(parent, text, command, height=36):
 
 
 def make_preview(parent):
-
     box = ctk.CTkFrame(parent, fg_color=FIELD, corner_radius=10, height=46)
     box.pack(fill="x", pady=(14, 0))
     box.pack_propagate(False)
@@ -1212,8 +1134,6 @@ def make_preview(parent):
     return label
 
 
-# ================= BARRA LATERAL =================
-
 sidebar = ctk.CTkFrame(app, width=340, fg_color=SIDEBAR, corner_radius=0)
 sidebar.grid(row=0, column=0, sticky="nsw")
 sidebar.pack_propagate(False)
@@ -1224,7 +1144,6 @@ ctk.CTkFrame(
 
 SIDE_PAD = 26
 
-# Marca
 brand = ctk.CTkFrame(sidebar, fg_color="transparent")
 brand.pack(fill="x", padx=SIDE_PAD, pady=(26, 0))
 
@@ -1240,7 +1159,6 @@ try:
     ctk.CTkLabel(brand, text="", image=logo_image).pack(side="left")
 
 except (ImportError, OSError):
-    # Sem o Pillow ou sem o arquivo: usa o quadrado vermelho simples
     logo_box = ctk.CTkFrame(
         brand, width=48, height=48, fg_color=RED, corner_radius=12
     )
@@ -1271,7 +1189,6 @@ ctk.CTkLabel(
 ).pack(anchor="w")
 
 
-# Origem dos nomes
 small_label(sidebar, tr("source")).pack(anchor="w", padx=SIDE_PAD, pady=(30, 8))
 
 SOURCE_LABELS = {source: tr(f"src_{source}") for source in SOURCES}
@@ -1298,8 +1215,6 @@ source_switch.set(SOURCE_LABELS[config["source"]])
 source_body = ctk.CTkFrame(sidebar, fg_color="transparent")
 source_body.pack(fill="x", padx=SIDE_PAD, pady=(22, 0))
 
-
-# ---- Painel do modo aleatório ----
 
 random_panel = ctk.CTkFrame(source_body, fg_color="transparent")
 
@@ -1399,8 +1314,6 @@ pronounce_hint.pack(anchor="w", padx=(48, 0))
 random_preview = make_preview(random_panel)
 
 
-# ---- Painel do modo padrão ----
-
 pattern_panel = ctk.CTkFrame(source_body, fg_color="transparent")
 
 small_label(pattern_panel, tr("pattern")).pack(anchor="w")
@@ -1476,8 +1389,6 @@ for index, example in enumerate(PATTERN_EXAMPLES):
 pattern_preview = make_preview(pattern_panel)
 
 
-# ---- Painel do modo palavras ----
-
 words_panel = ctk.CTkFrame(source_body, fg_color="transparent")
 
 small_label(words_panel, tr("word_lang")).pack(anchor="w")
@@ -1508,7 +1419,6 @@ word_length_label.pack(side="right")
 
 
 def make_range_slider(label_key, value, command):
-
     row = ctk.CTkFrame(words_panel, fg_color="transparent")
     row.pack(fill="x", pady=(8, 0))
 
@@ -1571,8 +1481,6 @@ words_info.pack(anchor="w", pady=(8, 0))
 
 words_preview = make_preview(words_panel)
 
-
-# ---- Painel do modo TXT ----
 
 txt_panel = ctk.CTkFrame(source_body, fg_color="transparent")
 
@@ -1665,8 +1573,6 @@ for index, rule_key in enumerate(RULE_KEYS):
     ).pack(side="left", padx=(6, 0))
 
 
-# ---- Controles (rodapé da barra lateral) ----
-
 side_footer = ctk.CTkFrame(sidebar, fg_color="transparent")
 side_footer.pack(side="bottom", fill="x", padx=SIDE_PAD, pady=(0, 22))
 
@@ -1752,15 +1658,11 @@ ctk.CTkFrame(
 ).pack(fill="x", pady=(0, 20), before=start_button)
 
 
-# ================= ÁREA PRINCIPAL =================
-
 main = ctk.CTkFrame(app, fg_color="transparent")
 main.grid(row=0, column=1, sticky="nsew", padx=30, pady=(26, 18))
 main.grid_columnconfigure(0, weight=1)
 main.grid_rowconfigure(3, weight=1)
 
-
-# ---- Cabeçalho ----
 
 header = ctk.CTkFrame(main, fg_color="transparent")
 header.grid(row=0, column=0, sticky="ew")
@@ -1833,8 +1735,6 @@ status_text = ctk.CTkLabel(
 status_text.pack(side="left", padx=(0, 18), pady=8)
 
 
-# ---- Estatísticas ----
-
 stats = ctk.CTkFrame(main, fg_color="transparent")
 stats.grid(row=1, column=0, sticky="ew", pady=(22, 0))
 
@@ -1843,7 +1743,6 @@ for i in range(4):
 
 
 def create_stat(title, accent, col, highlight=False):
-
     panel = card(stats, border=BORDER_HI if highlight else BORDER)
     panel.grid(
         row=0, column=col,
@@ -1884,8 +1783,6 @@ taken_value, taken_caption = create_stat(tr("taken"), MUTED, 2)
 errors_value, errors_caption = create_stat(tr("errors"), AMBER, 3)
 
 
-# ---- Alvo atual ----
-
 target_card = card(main)
 target_card.grid(row=2, column=0, sticky="ew", pady=(14, 0))
 
@@ -1909,7 +1806,6 @@ target_label.pack(anchor="w", pady=(2, 0))
 
 
 def create_metric(col, title):
-
     box = ctk.CTkFrame(target_inner, fg_color=CARD_2, corner_radius=10)
     box.grid(row=0, column=col, sticky="e", padx=(10, 0))
 
@@ -1961,8 +1857,6 @@ progress_count = ctk.CTkLabel(
 progress_count.pack(side="right")
 
 
-# ---- Painéis: feed + capturas ----
-
 content = ctk.CTkFrame(main, fg_color="transparent")
 content.grid(row=3, column=0, sticky="nsew", pady=(14, 0))
 content.grid_columnconfigure(0, weight=1, uniform="panels")
@@ -1971,7 +1865,6 @@ content.grid_rowconfigure(0, weight=1)
 
 
 def panel_header(parent, title):
-
     row = ctk.CTkFrame(parent, fg_color="transparent")
     row.pack(fill="x", pady=(0, 12))
 
@@ -1982,7 +1875,6 @@ def panel_header(parent, title):
     return row
 
 
-# Feed ao vivo
 feed_panel = card(content)
 feed_panel.grid(row=0, column=0, sticky="nsew", padx=(0, 7))
 
@@ -2029,7 +1921,6 @@ feed.configure(state="disabled")
 feed_count = 0
 
 
-# Capturas
 captures_panel = card(content)
 captures_panel.grid(row=0, column=1, sticky="nsew", padx=(7, 0))
 
@@ -2152,8 +2043,6 @@ ctk.CTkButton(
 ).grid(row=0, column=2, sticky="ew", padx=(5, 0))
 
 
-# ---- Rodapé ----
-
 footer = ctk.CTkFrame(main, fg_color="transparent")
 footer.grid(row=4, column=0, sticky="ew", pady=(12, 0))
 
@@ -2170,8 +2059,6 @@ ctk.CTkLabel(
     height=18
 ).pack(side="right")
 
-
-# ================= AÇÕES DA INTERFACE =================
 
 def set_footer(text, color=MUTED):
     footer_status.configure(text=text, text_color=color)
@@ -2200,8 +2087,6 @@ def word_settings():
 
 
 def current_word_generator():
-    """(gerador, quantidade, mensagem de erro) para o modo palavras."""
-
     lang, lo, hi, variation = word_settings()
 
     try:
@@ -2217,7 +2102,6 @@ def current_word_generator():
 
 
 def words_caption():
-
     _generator, count, error = current_word_generator()
     if error:
         return error
@@ -2233,8 +2117,6 @@ def words_caption():
 
 
 def name_factory_from_ui():
-    """Função que gera nomes com as configurações atuais."""
-
     if selected_source() == "words":
         return current_word_generator()[0]
 
@@ -2249,7 +2131,6 @@ def name_factory_from_ui():
 
 
 def random_caption():
-
     text = tr(
         "prog_random",
         n=current_length(),
@@ -2261,7 +2142,6 @@ def random_caption():
 
 
 def pattern_caption():
-
     error = pattern_error(current_pattern())
     if error:
         return tr("prog_pattern_bad", error=tr(error[0], **error[1]))
@@ -2274,7 +2154,6 @@ def pattern_caption():
 
 
 def refresh_preview():
-
     source = selected_source()
 
     if source == "random":
@@ -2292,7 +2171,6 @@ def refresh_preview():
 
 
 def highlight_chips(chip_map, selected):
-
     for key, chip in chip_map.items():
         chip.configure(
             fg_color=RED_SOFT if key == selected else FIELD,
@@ -2303,7 +2181,6 @@ def highlight_chips(chip_map, selected):
 
 
 def refresh_words():
-
     lang, lo, hi, variation = word_settings()
 
     highlight_chips(word_lang_chips, lang)
@@ -2338,11 +2215,9 @@ def select_word_variation(variation):
 
 
 def on_word_length_change(changed):
-
     lo = int(round(word_min_slider.get()))
     hi = int(round(word_max_slider.get()))
 
-    # Mantém MÍN <= MÁX empurrando o outro controle
     if lo > hi:
         if changed == "min":
             word_max_slider.set(lo)
@@ -2353,7 +2228,6 @@ def on_word_length_change(changed):
 
 
 def refresh_pronounce_state():
-
     has_letters = CHARSET_MODES[charset_var.get()][0]
 
     pronounce_switch.configure(
@@ -2365,7 +2239,6 @@ def refresh_pronounce_state():
 
 
 def refresh_chips():
-
     selected = charset_var.get()
 
     for mode, chip in chips.items():
@@ -2402,7 +2275,6 @@ def on_length_change(value):
 
 
 def on_pattern_change(*_args):
-
     pattern = current_pattern()
     error = pattern_error(pattern)
 
@@ -2428,7 +2300,6 @@ def on_pattern_change(*_args):
 
 
 def on_source_change():
-
     source = selected_source()
 
     panels = {
@@ -2449,7 +2320,6 @@ def on_source_change():
 
 
 def set_config_enabled(enabled):
-
     state = "normal" if enabled else "disabled"
 
     source_switch.configure(state=state)
@@ -2471,7 +2341,6 @@ def set_config_enabled(enabled):
 
 
 def load_txt_file():
-
     global txt_usernames, txt_file_name
 
     if running:
@@ -2547,7 +2416,6 @@ def load_txt_file():
 
 
 def open_results_file():
-
     try:
         if not os.path.exists(VALID_FILE):
             open(VALID_FILE, "a", encoding="utf-8").close()
@@ -2557,7 +2425,6 @@ def open_results_file():
 
 
 def copy_selected():
-
     selection = captures_list.curselection()
 
     if selection:
@@ -2570,7 +2437,6 @@ def copy_selected():
 
 
 def copy_all():
-
     if validos:
         app.clipboard_clear()
         app.clipboard_append("\n".join(validos))
@@ -2579,7 +2445,6 @@ def copy_all():
 
 
 def clear_results():
-
     if not validos:
         return
 
@@ -2615,7 +2480,6 @@ FEED_TAGS = {
 
 
 def feed_add(status, username, reason=None):
-
     global feed_count
 
     feed.configure(state="normal")
@@ -2654,7 +2518,6 @@ status_color = DIM
 
 
 def set_status(key, color):
-
     global status_color
 
     status_color = color
@@ -2662,14 +2525,11 @@ def set_status(key, color):
     status_dot.configure(text_color=color)
 
 
-# ================= CONFIGURAÇÕES (JANELA) =================
-
 settings_window = None
 settings_status = None
 
 
 def open_settings():
-
     global settings_window, settings_status
 
     if settings_window is not None and settings_window.winfo_exists():
@@ -2697,7 +2557,6 @@ def open_settings():
         font=font(22, "bold"), height=30
     ).pack(anchor="w")
 
-    # Idioma
     small_label(body, tr("language")).pack(anchor="w", pady=(22, 8))
 
     language_switch = ctk.CTkSegmentedButton(
@@ -2717,7 +2576,6 @@ def open_settings():
     language_switch.pack(fill="x")
     language_switch.set(LANGUAGE_NAMES[config["language"]])
 
-    # Intervalo
     delay_header = ctk.CTkFrame(body, fg_color="transparent")
     delay_header.pack(fill="x", pady=(22, 0))
 
@@ -2752,7 +2610,6 @@ def open_settings():
         height=16, anchor="w"
     ).pack(fill="x")
 
-    # Som
     sound_var = tk.BooleanVar(value=config["sound"])
 
     ctk.CTkSwitch(
@@ -2807,10 +2664,8 @@ def open_settings():
         font=font(12, "bold")
     ).pack(anchor="w", pady=(12, 0))
 
-    # Discord
     small_label(body, tr("discord")).pack(anchor="w", pady=(24, 8))
 
-    # Sem textvariable para o texto de exemplo (placeholder) aparecer
     webhook_entry = ctk.CTkEntry(
         body,
         height=40,
@@ -2866,7 +2721,6 @@ def open_settings():
 
     settings_status.pack(side="left", padx=(12, 0))
 
-    # Botões
     buttons = ctk.CTkFrame(body, fg_color="transparent")
     buttons.pack(side="bottom", fill="x")
     buttons.grid_columnconfigure((0, 1), weight=1, uniform="settings")
@@ -2878,7 +2732,6 @@ def open_settings():
         win.destroy()
 
     def save_settings():
-
         url = webhook_entry.get().strip()
 
         if url and not is_webhook_url(url):
@@ -2940,7 +2793,6 @@ def open_settings():
 
 
 def save_ui_config():
-
     config["source"] = selected_source()
     config["length"] = current_length()
     config["charset"] = charset_var.get()
@@ -2952,7 +2804,6 @@ def save_ui_config():
 
 
 def restart_app():
-
     save_ui_config()
 
     if getattr(sys, "frozen", False):
@@ -2969,10 +2820,7 @@ def restart_app():
     close_app()
 
 
-# ================= CONTROLES =================
-
 def start_search():
-
     global running, paused
     global total, taken, censored, blocked, errors, rate_limits, session_found
     global started_at, ended_at
@@ -3049,14 +2897,12 @@ def start_search():
 
 
 def pause_search():
-
     global paused
 
     if not running:
         return
 
     if not paused:
-
         paused = True
         pause_event.clear()
 
@@ -3068,7 +2914,6 @@ def pause_search():
             progress_bar.stop()
 
     else:
-
         paused = False
         pause_event.set()
 
@@ -3081,9 +2926,7 @@ def pause_search():
 
 
 def stop_search():
-
     if running:
-
         stop_event.set()
         pause_event.set()
 
@@ -3093,29 +2936,23 @@ def stop_search():
         set_status("st_stopping", AMBER)
 
 
-# ================= ATUALIZAÇÃO =================
-
 pulse_tick = 0
 exhausted = False
 
 
 def update_dashboard():
-
     global running, paused, ended_at
     global total, taken, censored, blocked, errors, rate_limits, session_found
     global pulse_tick, exhausted
 
     while not events.empty():
-
         event = events.get()
         kind = event[0]
 
         if kind == "target":
-
             target_label.configure(text=event[1])
 
         elif kind == "result":
-
             result, username = event[1], event[2]
             reason = event[3] if len(event) > 3 else None
 
@@ -3123,7 +2960,6 @@ def update_dashboard():
             feed_add(result, username, reason)
 
             if result == "VALID":
-
                 session_found += 1
                 notify_discord(username)
 
@@ -3133,7 +2969,6 @@ def update_dashboard():
                     )
 
                 if username not in validos_set:
-
                     validos_set.add(username)
                     validos.append(username)
 
@@ -3161,27 +2996,22 @@ def update_dashboard():
                 set_footer(tr("blocked_msg", u=username, r=reason), VIOLET)
 
         elif kind == "error":
-
             errors += 1
             feed_add("ERROR", event[1])
 
         elif kind == "rate_limit":
-
             rate_limits += 1
             feed_add("RATE_LIMIT", event[1])
             set_footer(tr("rate_limit_msg"), AMBER)
 
         elif kind == "exhausted":
-
             exhausted = True
 
         elif kind == "webhook_found":
-
             if not event[1]:
                 set_footer(tr("webhook_failed", e=event[2]), RED)
 
         elif kind == "webhook_test":
-
             if settings_status is not None and settings_status.winfo_exists():
                 if event[1]:
                     settings_status.configure(text=tr("test_ok"), text_color=GREEN)
@@ -3191,15 +3021,12 @@ def update_dashboard():
                     )
 
         elif kind == "update":
-
             show_update(event[1], event[2])
 
         elif kind == "worker_error":
-
             set_footer(tr("worker_error", e=event[1]), RED)
 
         elif kind == "finished":
-
             was_stopped = event[1] if len(event) > 1 else False
             txt_run = run_source == "txt"
 
@@ -3229,7 +3056,6 @@ def update_dashboard():
             else:
                 set_footer(tr("search_stopped"), MUTED)
 
-    # Estatísticas
     elapsed = 0
     if started_at:
         elapsed = int((ended_at or time.time()) - started_at)
@@ -3258,7 +3084,6 @@ def update_dashboard():
 
     captures_count.configure(text=str(len(validos)))
 
-    # Linha de progresso
     if running and run_source == "txt":
         processed = total + errors
         progress_bar.set(processed / max(run_txt_total, 1))
@@ -3286,7 +3111,6 @@ def update_dashboard():
             )
             progress_count.configure(text=tr("ready_tag"))
 
-    # Ponto de status pulsando enquanto roda
     pulse_tick += 1
     if running and not paused:
         status_dot.configure(
@@ -3299,7 +3123,6 @@ def update_dashboard():
 
 
 def show_update(version, url):
-
     global update_url
 
     update_url = url
@@ -3310,10 +3133,7 @@ def show_update(version, url):
     update_button.grid(row=0, column=1, rowspan=2, sticky="e", padx=(0, 10))
 
 
-# ================= FECHAR =================
-
 def close_app():
-
     save_ui_config()
     stop_event.set()
     pause_event.set()
