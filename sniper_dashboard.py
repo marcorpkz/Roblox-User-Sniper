@@ -51,7 +51,7 @@ def font(size, weight="normal"):
 
 
 APP_NAME = "Roblox Sniper 45s"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 APP_ID = "45s.UsernameSniper"
 
 GITHUB_REPO = "marcorpkz/Roblox-User-Sniper"
